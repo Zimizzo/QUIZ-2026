@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Horror - Film e serie TV</title>
+
+<style>
+:root {
+  --bg: #000;
+  --panel: #171717;
+  --gold: #d7b36a;
+  --red: #a83d3d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 18px 12px 8px;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  letter-spacing: .12em;
+}
+
+.subtitle {
+  color: #aaa;
+  font-size: .75rem;
+  letter-spacing: .17em;
+  margin-top: 7px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+}
+
+button {
+  background: #191919;
+  color: white;
+  border: 1px solid #666;
+  border-radius: 30px;
+  padding: 9px 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+#grid {
+  width: 100%;
+  max-width: 1800px;
+  margin: auto;
+  padding: 12px clamp(10px, 2.5vw, 35px) 25px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.card {
+  min-width: 0;
+  perspective: 1000px;
+  cursor: pointer;
+  outline: none;
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  transform-style: preserve-3d;
+  transition: transform .6s ease;
+}
+
+.card.flipped .inner {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid #555;
+  border-radius: 9px;
+  background: var(--panel);
+  backface-visibility: hidden;
+  box-shadow: 0 5px 18px #000;
+}
+
+.front img {
+  width: 100%;
+  height: 100%;
+  display: none;
+  object-fit: cover;
+  background: #151515;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  font-family: Georgia, serif;
+  font-size: clamp(.85rem, 1.2vw, 1.2rem);
+  background: radial-gradient(circle, #292929, #111);
+}
+
+.film-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px 7px 8px;
+  background: linear-gradient(transparent, #000e);
+  text-align: center;
+  font-size: clamp(.62rem, .85vw, .82rem);
+  font-weight: bold;
+  text-shadow: 0 1px 3px #000;
+}
+
+.back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  background: #171717;
+}
+
+.back .category {
+  color: #aaa;
+  font-size: .65rem;
+  letter-spacing: .15em;
+  margin-bottom: 15px;
+}
+
+.back .answer {
+  font-family: Georgia, serif;
+  font-size: clamp(.85rem, 1.3vw, 1.3rem);
+  font-weight: bold;
+  line-height: 1.3;
+}
+
+.back .detail {
+  color: #aaa;
+  font-size: clamp(.65rem, .85vw, .8rem);
+  margin-top: 12px;
+  line-height: 1.35;
+}
+
+.back.intruder {
+  border: 2px solid var(--red);
+}
+
+.back.intruder .category,
+.back.intruder .answer {
+  color: #e07878;
+}
+
+.back.series {
+  border: 2px solid #927b4d;
+}
+
+.back.series .answer {
+  color: var(--gold);
+}
+
+.note {
+  text-align: center;
+  color: #888;
+  font-size: .75rem;
+  padding: 0 12px 20px;
+}
+
+/* MODALITÀ SCHERMO INTERO */
+
+body.fit-screen {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body.fit-screen header {
+  flex-shrink: 0;
+  padding: 5px;
+}
+
+body.fit-screen h1 {
+  font-size: 1.15rem;
+}
+
+body.fit-screen .subtitle,
+body.fit-screen .note {
+  display: none;
+}
+
+body.fit-screen .toolbar {
+  flex-shrink: 0;
+  padding: 4px;
+  gap: 6px;
+}
+
+body.fit-screen button {
+  padding: 5px 11px;
+  font-size: .75rem;
+}
+
+body.fit-screen #grid {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  padding: 5px 12px;
+  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+body.fit-screen .card,
+body.fit-screen .inner {
+  min-height: 0;
+  height: 100%;
+}
+
+body.fit-screen .inner {
+  aspect-ratio: auto;
+}
+
+body.fit-screen .face {
+  border-radius: 7px;
+}
+
+body.fit-screen .film-label {
+  font-size: clamp(.55rem, .8vw, .8rem);
+}
+
+body.fit-screen .back {
+  padding: 6px;
+}
+
+body.fit-screen .back .category {
+  font-size: .55rem;
+  margin-bottom: 8px;
+}
+
+body.fit-screen .back .answer {
+  font-size: clamp(.7rem, 1vw, 1.1rem);
+}
+
+body.fit-screen .back .detail {
+  font-size: clamp(.55rem, .7vw, .75rem);
+  margin-top: 7px;
+}
+
+@media (max-width: 900px) {
+  #grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.fit-screen #grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+  }
+
+  body.fit-screen .toolbar {
+    flex-wrap: wrap;
+  }
+
+  body.fit-screen button {
+    font-size: .62rem;
+    padding: 4px 7px;
+  }
+
+  body.fit-screen .film-label {
+    font-size: .5rem;
+    padding: 14px 3px 4px;
+  }
+
+  body.fit-screen .back .answer {
+    font-size: .65rem;
+  }
+
+  body.fit-screen .back .detail {
+    font-size: .5rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>HORROR: DAL FILM ALLA TV</h1>
+  <div class="subtitle">20 FILM · 16 SERIE TV · 4 INTRUSI</div>
+</header>
+
+<nav class="toolbar">
+  <button id="fullscreen">⛶ Schermo intero</button>
+  <button id="reveal">Mostra tutte le risposte</button>
+  <button id="hide">Nascondi tutte</button>
+</nav>
+
+<main id="grid"></main>
+
+<p class="note">
+  Clicca su una locandina per scoprire la serie televisiva collegata.
+</p>
+
+<script>
+
+// ========================================
+// ELENCO DEI FILM E DELLE RISPOSTE
+// ========================================
+
+const films = [
+
+  {
+    title: "Psycho",
+    year: 1960,
+    wiki: "Psycho (1960 film)",
+    answer: "Bates Motel",
+    detail: "Serie prequel dedicata a Norman Bates."
+  },
+
+  {
+    title: "La casa",
+    year: 1981,
+    wiki: "The Evil Dead",
+    answer: "Ash vs Evil Dead",
+    detail: "La continuazione televisiva delle avventure di Ash."
+  },
+
+  {
+    title: "Scream",
+    year: 1996,
+    wiki: "Scream (1996 film)",
+    answer: "Scream",
+    detail: "Serie televisiva ambientata nell'universo del franchise."
+  },
+
+  {
+    title: "L'esorcista",
+    year: 1973,
+    wiki: "The Exorcist (film)",
+    answer: "The Exorcist",
+    detail: "Serie televisiva ispirata al franchise cinematografico."
+  },
+
+  {
+    title: "IT",
+    year: 2017,
+    wiki: "It (2017 film)",
+    answer: "Welcome to Derry",
+    detail: "Serie prequel ambientata nell'universo dei film."
+  },
+
+  {
+    title: "La bambola assassina",
+    year: 1988,
+    wiki: "Child's Play (1988 film)",
+    answer: "Chucky",
+    detail: "Serie televisiva dedicata alla bambola assassina."
+  },
+
+  {
+    title: "Il presagio",
+    year: 1976,
+    wiki: "The Omen",
+    answer: "Damien",
+    detail: "Serie sequel dedicata al protagonista del film."
+  },
+
+  {
+    title: "Dal tramonto all'alba",
+    year: 1996,
+    wiki: "From Dusk Till Dawn",
+    answer: "From Dusk Till Dawn",
+    detail: "Adattamento televisivo del film."
+  },
+
+  {
+    title: "La notte del giudizio",
+    year: 2013,
+    wiki: "The Purge",
+    answer: "The Purge",
+    detail: "Serie ambientata nell'universo della saga."
+  },
+
+  {
+    title: "Rosemary's Baby",
+    year: 1968,
+    wiki: "Rosemary's Baby (film)",
+    answer: "Rosemary's Baby",
+    detail: "Miniserie televisiva del 2014, adattamento del romanzo."
+  },
+
+  {
+    title: "The Mist",
+    year: 2007,
+    wiki: "The Mist (film)",
+    answer: "The Mist",
+    detail: "Serie televisiva del 2017."
+  },
+
+  {
+    title: "Tremors",
+    year: 1990,
+    wiki: "Tremors (1990 film)",
+    answer: "Tremors",
+    detail: "Serie televisiva del 2003."
+  },
+
+  {
+    title: "So cosa hai fatto",
+    year: 1997,
+    wiki: "I Know What You Did Last Summer",
+    answer: "I Know What You Did Last Summer",
+    detail: "Serie televisiva del 2021."
+  },
+
+  {
+    title: "Il corvo",
+    year: 1994,
+    wiki: "The Crow (1994 film)",
+    answer: "The Crow: Stairway to Heaven",
+    detail: "Serie televisiva del 1998."
+  },
+
+  {
+    title: "Nightmare - Dal profondo della notte",
+    year: 1984,
+    wiki: "A Nightmare on Elm Street",
+    answer: "Freddy's Nightmares",
+    detail: "Serie antologica con Freddy Krueger."
+  },
+
+  {
+    title: "Il silenzio degli innocenti",
+    year: 1991,
+    wiki: "The Silence of the Lambs (film)",
+    answer: "Hannibal",
+    detail: "Serie dedicata all'universo narrativo di Hannibal Lecter."
+  },
+
+  {
+    title: "Shining",
+    year: 1980,
+    wiki: "The Shining (film)",
+    intruder: true
+  },
+
+  {
+    title: "Non aprite quella porta",
+    year: 1974,
+    wiki: "The Texas Chain Saw Massacre",
+    intruder: true
+  },
+
+  {
+    title: "The Blair Witch Project",
+    year: 1999,
+    wiki: "The Blair Witch Project",
+    intruder: true
+  },
+
+  {
+    title: "Il sesto senso",
+    year: 1999,
+    wiki: "The Sixth Sense",
+    intruder: true
+  }
+
+];
+
+// ========================================
+// COSTRUZIONE DELLA GRIGLIA
+// ========================================
+
+const grid = document.getElementById("grid");
+const cards = [];
+
+films.forEach((film, index) => {
+
+  const card = document.createElement("article");
+  card.className = "card";
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+
+  const inner = document.createElement("div");
+  inner.className = "inner";
+
+  // FRONTE
+
+  const front = document.createElement("div");
+  front.className = "face front";
+
+  const img = document.createElement("img");
+  img.alt = "Locandina di " + film.title;
+
+  const placeholder = document.createElement("div");
+  placeholder.className = "placeholder";
+  placeholder.textContent = film.title;
+
+  img.onload = () => {
+    img.style.display = "block";
+    placeholder.style.display = "none";
+  };
+
+  img.onerror = () => {
+    img.style.display = "none";
+    placeholder.style.display = "flex";
+  };
+
+  front.append(img, placeholder);
+
+  const label = document.createElement("div");
+  label.className = "film-label";
+  label.textContent = `${index + 1}. ${film.title} · ${film.year}`;
+
+  front.appendChild(label);
+
+  // RETRO
+
+  const back = document.createElement("div");
+  back.className = "face back";
+
+  const category = document.createElement("div");
+  category.className = "category";
+
+  const answer = document.createElement("div");
+  answer.className = "answer";
+
+  const detail = document.createElement("div");
+  detail.className = "detail";
+
+  if (film.intruder) {
+    back.classList.add("intruder");
+    category.textContent = "INTRUSO";
+    answer.textContent = "NESSUNA SERIE TV";
+    detail.textContent = "Non ha una serie televisiva tratta dal film.";
+  } else {
+    back.classList.add("series");
+    category.textContent = "SERIE TELEVISIVA";
+    answer.textContent = film.answer;
+    detail.textContent = film.detail;
+  }
+
+  back.append(category, answer, detail);
+
+  inner.append(front, back);
+  card.appendChild(inner);
+  grid.appendChild(card);
+
+  function flip() {
+    card.classList.toggle("flipped");
+  }
+
+  card.addEventListener("click", flip);
+
+  card.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      flip();
+    }
+  });
+
+  cards.push(card);
+
+  // CARICAMENTO AUTOMATICO IMMAGINE
+  loadPoster(film, img, placeholder);
+
+});
+
+// ========================================
+// RECUPERO IMMAGINI DA WIKIPEDIA
+// ========================================
+
+async function loadPoster(film, img, placeholder) {
+
+  const params = new URLSearchParams({
+    action: "query",
+    format: "json",
+    origin: "*",
+    redirects: "1",
+    prop: "pageimages",
+    piprop: "thumbnail",
+    pithumbsize: "900",
+    titles: film.wiki
+  });
+
+  const url = "https://en.wikipedia.org/w/api.php?" + params;
+
+  try {
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Risposta Wikipedia non valida");
+    }
+
+    const data = await response.json();
+
+    const pages = data.query && data.query.pages
+      ? Object.values(data.query.pages)
+      : [];
+
+    const page = pages.find(
+      item => item.thumbnail && item.thumbnail.source
+    );
+
+    if (!page) {
+      console.warn("Immagine non trovata:", film.title);
+      return;
+    }
+
+    const imageUrl = page.thumbnail.source;
+
+    const test = new Image();
+
+    test.onload = () => {
+      img.src = imageUrl;
+    };
+
+    test.onerror = () => {
+      placeholder.style.display = "flex";
+    };
+
+    test.src = imageUrl;
+
+  } catch (error) {
+    console.warn("Errore immagine:", film.title, error);
+  }
+}
+
+// ========================================
+// MOSTRA / NASCONDI RISPOSTE
+// ========================================
+
+document.getElementById("reveal").addEventListener("click", () => {
+  cards.forEach(card => card.classList.add("flipped"));
+});
+
+document.getElementById("hide").addEventListener("click", () => {
+  cards.forEach(card => card.classList.remove("flipped"));
+});
+
+// ========================================
+// SCHERMO INTERO
+// ========================================
+
+const fullscreenButton = document.getElementById("fullscreen");
+
+function updateFullscreen() {
+  const active = Boolean(document.fullscreenElement);
+
+  document.body.classList.toggle("fit-screen", active);
+
+  fullscreenButton.textContent = active
+    ? "✕ Esci dallo schermo intero"
+    : "⛶ Schermo intero";
+}
+
+fullscreenButton.addEventListener("click", async () => {
+
+  try {
+
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+
+  } catch (error) {
+    // Se il browser non consente il fullscreen,
+    // attiva comunque la griglia a schermo intero.
+    document.body.classList.toggle("fit-screen");
+  }
+
+});
+
+document.addEventListener("fullscreenchange", updateFullscreen);
+
+</script>
+
+</body>
+</html>
