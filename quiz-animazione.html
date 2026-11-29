@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz animazione — Rotten Tomatoes</title>
+<style>
+:root{color-scheme:dark;--bg:#15121d;--panel:#211b2c;--gold:#e9bd68;--muted:#b9afc5;--green:#80bd8a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#30243e 0,#15121d 55%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 12px;text-align:center}
+h1{font-family:Georgia,serif;letter-spacing:.08em;margin:0;font-size:clamp(1.5rem,3vw,2.6rem)}
+.sub{color:var(--muted);letter-spacing:.16em;font-size:.78rem;margin-top:8px}
+.toolbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px}
+button{border:1px solid #6f5c80;background:#2c2338;color:#fff;padding:10px 15px;border-radius:999px;font-weight:650;cursor:pointer}
+button:hover{border-color:var(--gold);background:#3a2d49}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;padding:14px clamp(12px,3vw,42px) 36px;max-width:1800px;margin:auto}
+.card{perspective:1000px;min-width:0;cursor:pointer;outline:none}
+.inner{position:relative;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1);border-radius:12px}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid #584766;border-radius:12px;overflow:hidden;background:var(--panel);box-shadow:0 8px 22px #0005}
+.front img{width:100%;height:100%;object-fit:cover;display:block;background:linear-gradient(135deg,#33283e,#17121e)}
+.poster-fallback{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#d9cce3;font-family:Georgia,serif;font-size:clamp(.85rem,1.4vw,1.25rem)}
+.front .film-label{position:absolute;bottom:0;left:0;right:0;padding:24px 8px 9px;background:linear-gradient(transparent,#09070de8);text-align:center;font-weight:700;font-size:clamp(.65rem,.95vw,.9rem);text-shadow:0 1px 3px #000}
+.back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;background:radial-gradient(circle,#382a47,#1b1624)}
+.back .score{font-size:clamp(2rem,4vw,4.2rem);font-weight:850;color:var(--gold);line-height:1}
+.back .label{font-size:.72rem;letter-spacing:.15em;color:var(--muted);margin-bottom:14px}
+.back .name{font-family:Georgia,serif;font-size:clamp(.75rem,1.1vw,1.05rem);margin-top:16px}
+.back .year{color:var(--muted);font-size:.8rem;margin-top:5px}
+.note{text-align:center;color:var(--muted);font-size:.78rem;padding:0 14px 24px}
+body.presentation header{padding-top:10px}
+body.presentation h1{font-size:1.5rem}
+body.presentation .sub{display:none}
+body.presentation #grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:8px 18px 20px}
+body.presentation .toolbar{padding:5px}
+body.presentation button{padding:7px 12px}
+@media(max-width:950px){#grid,body.presentation #grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){#grid,body.presentation #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px}}
+@media(min-width:1500px){#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>QUIZ ANIMAZIONE</h1>
+  <div class="sub">20 FILM · INDOVINA IL TOMATOMETER</div>
+</header>
+<nav class="toolbar" aria-label="Controlli quiz">
+  <button id="fullscreen">⛶ Schermo intero</button>
+  <button id="reveal">Mostra tutti i punteggi</button>
+  <button id="hide">Nascondi tutti</button>
+  <button id="presentation">Modalità presentazione</button>
+</nav>
+<main id="grid" aria-label="Locandine dei film"></main>
+<p class="note">Clicca una locandina per girarla e rivelare il Tomatometer. Le immagini sono recuperate dalle pagine Wikipedia dei rispettivi film; serve una connessione internet.</p>
+<script>
+const films = [
+ {title:"Il mio vicino Totoro",year:1988,score:94,page:"My Neighbor Totoro"},
+ {title:"Akira",year:1988,score:88,page:"Akira (1988 film)"},
+ {title:"Galline in fuga",year:2000,score:97,page:"Chicken Run"},
+ {title:"The LEGO Movie",year:2014,score:96,page:"The Lego Movie"},
+ {title:"L'era glaciale",year:2002,score:77,page:"Ice Age"},
+ {title:"La gang del bosco",year:2006,score:75,page:"Over the Hedge"},
+ {title:"Surf's Up",year:2007,score:78,page:"Surf's Up (film)"},
+ {title:"Alla ricerca della Valle Incantata",year:1988,score:65,page:"The Land Before Time"},
+ {title:"Dinosauri",year:2000,score:66,page:"Dinosaur (2000 film)"},
+ {title:"Il pianeta del tesoro",year:2002,score:68,page:"Treasure Planet"},
+ {title:"La spada nella roccia",year:1963,score:64,page:"The Sword in the Stone (1963 film)"},
+ {title:"Robots",year:2005,score:62,page:"Robots (2005 film)"},
+ {title:"Spirit - Cavallo selvaggio",year:2002,score:69,page:"Spirit: Stallion of the Cimarron"},
+ {title:"Pocahontas",year:1995,score:58,page:"Pocahontas (1995 film)"},
+ {title:"Taron e la pentola magica",year:1985,score:59,page:"The Black Cauldron (film)"},
+ {title:"Polar Express",year:2004,score:55,page:"The Polar Express"},
+ {title:"La strada per El Dorado",year:2000,score:49,page:"The Road to El Dorado"},
+ {title:"Atlantis - L'impero perduto",year:2001,score:49,page:"Atlantis: The Lost Empire"},
+ {title:"Sinbad - La leggenda dei sette mari",year:2003,score:46,page:"Sinbad: Legend of the Seven Seas"},
+ {title:"Hotel Transylvania",year:2012,score:45,page:"Hotel Transylvania"}
+];
+// Mescola l'ordine a ogni apertura/ricaricamento della pagina.
+for(let i=films.length-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1));
+ [films[i],films[j]]=[films[j],films[i]];
+}
+const grid=document.getElementById('grid');
+const cards=[];
+films.forEach((film,i)=>{
+ const card=document.createElement('article');
+ card.className='card';card.tabIndex=0;card.setAttribute('role','button');
+ card.setAttribute('aria-label',`${film.title}, ${film.year}. Clicca per rivelare il punteggio.`);
+ const inner=document.createElement('div');inner.className='inner';
+ const front=document.createElement('div');front.className='face front';
+ const img=document.createElement('img');img.alt=`Locandina di ${film.title}`;
+ img.loading=i<10?'eager':'lazy';
+ const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=film.title;
+ front.appendChild(fallback);front.appendChild(img);
+ const label=document.createElement('div');label.className='film-label';label.textContent=`${i+1}. ${film.title} · ${film.year}`;front.appendChild(label);
+ const back=document.createElement('div');back.className='face back';
+ const cap=document.createElement('div');cap.className='label';cap.textContent='ROTTEN TOMATOES · TOMATOMETER';
+ const score=document.createElement('div');score.className='score';score.textContent=`${film.score}%`;
+ const name=document.createElement('div');name.className='name';name.textContent=film.title;
+ const year=document.createElement('div');year.className='year';year.textContent=String(film.year);
+ back.append(cap,score,name,year);inner.append(front,back);card.appendChild(inner);grid.appendChild(card);
+ const flip=()=>card.classList.toggle('flipped');
+ card.addEventListener('click',flip);
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+ cards.push(card);
+ // Ask Wikipedia for the lead image of this exact film article.
+ const api='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=700&titles='+encodeURIComponent(film.page);
+ fetch(api).then(r=>r.json()).then(data=>{
+   const pages=data.query&&data.query.pages?Object.values(data.query.pages):[];
+   const page=pages.find(p=>p.thumbnail&&p.thumbnail.source);
+   if(page){img.src=page.thumbnail.source;fallback.style.display='none';}
+ }).catch(()=>{});
+});
+document.getElementById('reveal').addEventListener('click',()=>cards.forEach(c=>c.classList.add('flipped')));
+document.getElementById('hide').addEventListener('click',()=>cards.forEach(c=>c.classList.remove('flipped')));
+document.getElementById('presentation').addEventListener('click',()=>document.body.classList.toggle('presentation'));
+document.getElementById('fullscreen').addEventListener('click',async()=>{
+ try{
+  if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}
+  else{await document.exitFullscreen();}
+ }catch(e){alert('Il browser non ha consentito lo schermo intero. Prova con F11.');}
+});
+document.addEventListener('fullscreenchange',()=>{
+ document.getElementById('fullscreen').textContent=document.fullscreenElement?'⛶ Esci dallo schermo intero':'⛶ Schermo intero';
+});
+</script>
+</body>
+</html>
