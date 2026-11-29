@@ -32,6 +32,45 @@ body.presentation header{padding-top:10px}
 body.presentation h1{font-size:1.5rem}
 body.presentation .sub{display:none}
 body.presentation #grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:8px 18px 20px}
+body.presentation{
+  overflow:hidden;
+}
+
+body.presentation header{
+  padding:5px 10px;
+}
+
+body.presentation h1{
+  font-size:1.2rem;
+}
+
+body.presentation .sub,
+body.presentation .note{
+  display:none;
+}
+
+body.presentation .toolbar{
+  padding:3px;
+  gap:6px;
+}
+
+body.presentation button{
+  padding:5px 10px;
+  font-size:.8rem;
+}
+
+body.presentation #grid{
+  height:calc(100vh - 95px);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  gap:8px;
+  padding:5px 12px;
+}
+
+body.presentation .inner{
+  height:100%;
+  aspect-ratio:auto;
+}
 body.presentation .toolbar{padding:5px}
 body.presentation button{padding:7px 12px}
 @media(max-width:950px){#grid,body.presentation #grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -103,13 +142,8 @@ films.forEach((film,i)=>{
  card.addEventListener('click',flip);
  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
  cards.push(card);
- // Ask Wikipedia for the lead image of this exact film article.
- const api='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=700&titles='+encodeURIComponent(film.page);
- fetch(api).then(r=>r.json()).then(data=>{
-   const pages=data.query&&data.query.pages?Object.values(data.query.pages):[];
-   const page=pages.find(p=>p.thumbnail&&p.thumbnail.source);
-   if(page){img.src=page.thumbnail.source;fallback.style.display='none';}
- }).catch(()=>{});
+// Recupera la miniatura del film da Wikipedia.
+co
 });
 document.getElementById('reveal').addEventListener('click',()=>cards.forEach(c=>c.classList.add('flipped')));
 document.getElementById('hide').addEventListener('click',()=>cards.forEach(c=>c.classList.remove('flipped')));
