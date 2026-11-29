@@ -3,303 +3,198 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz - Natale o non Natale?</title>
 
 <style>
 :root {
-    --bg: #000000;
-    --panel: #171717;
-    --gold: #d7b36a;
-    --red: #a83d3d;
-    --green: #477b53;
-    --text: #ffffff;
-    --muted: #aaaaaa;
+  --bg: #050505;
+  --panel: #151515;
+  --gold: #d7b36a;
+  --red: #963c3c;
 }
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg);
+  color: #fff;
+  font-family: Arial, sans-serif;
 }
 
 body {
-    margin: 0;
-    padding: 20px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
-    min-height: 100vh;
+  padding: 18px;
 }
 
 header {
-    text-align: center;
-    margin-bottom: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
 }
 
 h1 {
-    color: var(--gold);
-    font-family: Georgia, serif;
-    font-size: clamp(25px, 4vw, 42px);
-    margin: 5px 0 8px;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-}
-
-.subtitle {
-    color: var(--muted);
-    font-size: 15px;
-    letter-spacing: 1px;
-}
-
-.controls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 20px auto 25px;
+  width: 100%;
+  margin: 0 0 8px;
+  text-align: center;
+  color: var(--gold);
+  font-size: clamp(22px, 3vw, 36px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
 }
 
 button {
-    background: var(--panel);
-    border: 1px solid var(--gold);
-    color: var(--gold);
-    padding: 11px 18px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-    transition: 0.2s;
+  background: #211b13;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
 }
 
 button:hover {
-    background: var(--gold);
-    color: #000;
+  background: var(--gold);
+  color: #000;
 }
 
-#counter {
-    color: var(--muted);
-    text-align: center;
-    margin: 0 0 18px;
-    font-size: 13px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 16px;
-    max-width: 1500px;
-    margin: 0 auto;
+#grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
 }
 
 .card {
-    perspective: 1000px;
-    aspect-ratio: 2 / 3.15;
-    cursor: pointer;
-    min-width: 0;
-}
-
-.card-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.65s;
-}
-
-.card.flipped .card-inner {
-    transform: rotateY(180deg);
-}
-
-.card-front,
-.card-back {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    border: 2px solid #333;
-    border-radius: 9px;
-    overflow: hidden;
-    background: var(--panel);
-}
-
-.card-front {
-    display: flex;
-    flex-direction: column;
-}
-
-.poster-container {
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    background:
-        radial-gradient(circle, #343434 0%, #111 75%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid #80683f;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 3px 12px #000;
 }
 
 .poster {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, #29231d 0%, #111 70%);
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .poster-placeholder {
-    color: #777;
-    font-size: 13px;
-    text-align: center;
-    padding: 15px;
+  color: #76664b;
+  font-size: 12px;
+  text-align: center;
+  padding: 10px;
 }
 
-.card-number {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: rgba(0,0,0,0.85);
-    color: var(--gold);
-    border: 1px solid var(--gold);
-    border-radius: 50%;
-    width: 29px;
-    height: 29px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 13px;
+.movie-title {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 7px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #100e0b;
+  border-top: 1px solid #80683f;
+  color: #f0d9a8;
+  font-size: clamp(10px, 0.9vw, 15px);
+  line-height: 1.15;
+  font-weight: bold;
 }
 
-.card-title {
-    background: #171717;
-    padding: 10px 6px;
-    text-align: center;
-    font-size: clamp(11px, 1.2vw, 15px);
-    font-weight: bold;
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1.2;
+/* SCHERMO INTERO: SEMPRE 5 COLONNE E 4 RIGHE */
+
+body.presentation {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-.card-back {
-    transform: rotateY(180deg);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    padding: 14px;
-    text-align: center;
-    overflow-y: auto;
+body.presentation header {
+  display: none;
 }
 
-.card-back .back-number {
-    color: var(--gold);
-    font-size: 13px;
-    margin-bottom: 8px;
+body.presentation #grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.card-back h2 {
-    font-family: Georgia, serif;
-    font-size: clamp(14px, 1.5vw, 20px);
-    margin: 4px 0 12px;
-    line-height: 1.2;
+body.presentation .card {
+  min-height: 0;
+  height: 100%;
 }
 
-.answer {
-    font-size: clamp(21px, 2.4vw, 32px);
-    font-weight: bold;
-    letter-spacing: 2px;
-    padding: 7px 18px;
-    border-radius: 5px;
-    margin-bottom: 12px;
+body.presentation .movie-title {
+  min-height: 30px;
+  padding: 4px;
+  font-size: clamp(10px, 1vw, 16px);
 }
 
-.answer.yes {
-    background: var(--green);
-    color: white;
+body.presentation .poster {
+  min-height: 0;
 }
 
-.answer.no {
-    background: var(--red);
-    color: white;
-}
-
-.explanation {
-    color: #dddddd;
-    font-size: clamp(10px, 1vw, 13px);
-    line-height: 1.45;
-    text-align: left;
-}
-
-.card-back .hint {
-    margin-top: auto;
-    padding-top: 12px;
-    font-size: 10px;
-    color: #777;
-}
-
-.card.revealed-yes .card-front {
-    border-color: var(--green);
-}
-
-.card.revealed-no .card-front {
-    border-color: var(--red);
-}
-
-footer {
-    text-align: center;
-    color: #555;
-    margin: 30px 0 10px;
-    font-size: 12px;
-}
-
-#loading {
-    text-align: center;
-    color: var(--gold);
-    margin: 20px;
-    font-size: 13px;
-}
-
-body:fullscreen {
-    overflow-y: auto;
-    padding: 18px;
-}
-
-body:fullscreen .grid {
-    max-width: 1800px;
-}
+/* Adattamento per schermi più piccoli, fuori dalla modalità presentazione */
 
 @media (max-width: 900px) {
-    .grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-    }
+  body:not(.presentation) #grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  body:not(.presentation) .card {
+    min-height: 260px;
+  }
 }
 
 @media (max-width: 600px) {
-    body {
-        padding: 10px;
-    }
+  body:not(.presentation) {
+    padding: 10px;
+  }
 
-    .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
+  body:not(.presentation) #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-    .card-back {
-        padding: 10px;
-    }
-
-    .explanation {
-        font-size: 11px;
-    }
-}
-
-@media print {
-    .controls {
-        display: none;
-    }
+  body:not(.presentation) .card {
+    min-height: 230px;
+  }
 }
 </style>
 </head>
@@ -307,347 +202,150 @@ body:fullscreen .grid {
 <body>
 
 <header>
-    <h1>Natale o non Natale?</h1>
-    <div class="subtitle">
-        20 FILM · 16 AMBIENTATI A NATALE · 4 NO
-    </div>
+  <h1>Natale o non Natale?</h1>
+  <button onclick="shuffleMovies()">MESCOLA FILM</button>
+  <button onclick="toggleFullscreen()">SCHERMO INTERO</button>
 </header>
 
-<div class="controls">
-    <button onclick="toggleAll()">MOSTRA / NASCONDI RISPOSTE</button>
-    <button onclick="shuffleAndRender()">MESCOLA FILM</button>
-    <button onclick="toggleFullscreen()">SCHERMO INTERO</button>
-</div>
-
-<div id="counter">Clicca su una locandina per scoprire la risposta</div>
-<div id="loading">Caricamento delle locandine...</div>
-
-<main class="grid" id="grid"></main>
-
-<footer>
-    QUIZ CINEMATOGRAFICO · NATALE
-</footer>
+<main id="grid"></main>
 
 <script>
-const films = [
-    {
-        title: "Trappola di cristallo",
-        wiki: "Die Hard",
-        answer: true,
-        explanation: "La vicenda si svolge durante la vigilia di Natale. McClane raggiunge Los Angeles per partecipare alla festa aziendale della moglie, quando il grattacielo viene assaltato."
-    },
-    {
-        title: "Eyes Wide Shut",
-        wiki: "Eyes Wide Shut",
-        answer: true,
-        explanation: "La storia si svolge durante il periodo natalizio a New York. Alberi, luminarie e decorazioni compaiono continuamente, anche se la trama parla di matrimonio, gelosia e desiderio."
-    },
-    {
-        title: "Kiss Kiss Bang Bang",
-        wiki: "Kiss Kiss Bang Bang",
-        answer: true,
-        explanation: "È ambientato a Los Angeles durante le feste. Le decorazioni natalizie fanno da sfondo a un'indagine tra omicidi, equivoci e umorismo nero."
-    },
-    {
-        title: "Edward mani di forbice",
-        wiki: "Edward Scissorhands",
-        answer: true,
-        explanation: "La storia è raccontata attraverso una cornice natalizia: una nonna spiega alla nipote perché a Natale nevica. La vicenda principale è narrata come un lungo flashback."
-    },
-    {
-        title: "Arma letale",
-        wiki: "Lethal Weapon",
-        answer: true,
-        explanation: "La storia si svolge nel periodo natalizio. Decorazioni, canzoni e feste fanno da contrappunto alle indagini dei due poliziotti."
-    },
-    {
-        title: "Batman – Il ritorno",
-        wiki: "Batman Returns",
-        answer: true,
-        explanation: "Gotham è addobbata per Natale. Alberi, neve, luminarie e celebrazioni pubbliche accompagnano praticamente tutta la vicenda."
-    },
-    {
-        title: "Iron Man 3",
-        wiki: "Iron Man 3",
-        answer: true,
-        explanation: "La storia si svolge durante le feste natalizie. Tony Stark affronta il Mandarino mentre il periodo di Natale è presente nell'ambientazione e nella struttura del film."
-    },
-    {
-        title: "Brazil",
-        wiki: "Brazil (1985 film)",
-        answer: true,
-        explanation: "La distopia di Terry Gilliam è immersa in un'atmosfera natalizia grottesca: decorazioni, canti e simboli delle feste compaiono in un mondo burocratico e oppressivo."
-    },
-    {
-        title: "Gremlins",
-        wiki: "Gremlins",
-        answer: true,
-        explanation: "Gizmo viene regalato a Billy per Natale. La vicenda si svolge durante le feste e il Natale è fondamentale per l'inizio della storia."
-    },
-    {
-        title: "The Holdovers",
-        wiki: "The Holdovers",
-        answer: true,
-        explanation: "Un professore, uno studente e una cuoca rimangono in un collegio durante le vacanze natalizie. La storia si svolge proprio nei giorni tra Natale e Capodanno."
-    },
-    {
-        title: "The Hateful Eight",
-        wiki: "The Hateful Eight",
-        answer: false,
-        explanation: "È ambientato nel Wyoming, durante una bufera di neve, alcuni anni dopo la Guerra civile americana. L'inverno è centrale, ma non ci sono riferimenti alle festività natalizie."
-    },
-    {
-        title: "Fargo",
-        wiki: "Fargo (1996 film)",
-        answer: false,
-        explanation: "La vicenda si svolge nel Minnesota e nel North Dakota durante un inverno rigido. La neve è onnipresente, ma non è Natale."
-    },
-    {
-        title: "Shining",
-        wiki: "The Shining (film)",
-        answer: false,
-        explanation: "La famiglia Torrance raggiunge l'Overlook Hotel in autunno e rimane isolata durante l'inverno. L'ambientazione è invernale, non natalizia."
-    },
-    {
-        title: "Revenant – Redivivo",
-        wiki: "The Revenant (2015 film)",
-        answer: false,
-        explanation: "La storia si svolge nell'America del Nord del XIX secolo, in territori selvaggi e innevati. Non ci sono elementi che collochino gli eventi durante le festività."
-    },
-    {
-        title: "Ghostbusters II",
-        wiki: "Ghostbusters II",
-        answer: true,
-        explanation: "La vicenda si svolge nel periodo delle feste invernali a New York e culmina nella notte di Capodanno. Il calendario delle festività è parte della storia."
-    },
-    {
-        title: "Piccole donne",
-        wiki: "Little Women (2019 film)",
-        answer: true,
-        explanation: "La storia si apre con le sorelle March durante il Natale e torna più volte su momenti familiari legati alle feste. La vicenda attraversa diversi anni."
-    },
-    {
-        title: "Harry Potter e la pietra filosofale",
-        wiki: "Harry Potter and the Philosopher's Stone (film)",
-        answer: true,
-        explanation: "Una parte importante del film si svolge durante le vacanze natalizie a Hogwarts. Harry riceve il mantello dell'invisibilità e trascorre il Natale lontano dai Dursley."
-    },
-    {
-        title: "Le cronache di Narnia",
-        wiki: "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
-        answer: true,
-        explanation: "Narnia è bloccata in un inverno perenne e l'arrivo di Babbo Natale porta doni e armi ai protagonisti. Il Natale è esplicitamente presente nella storia."
-    },
-    {
-        title: "Prova a prendermi",
-        wiki: "Catch Me If You Can",
-        answer: true,
-        explanation: "La storia attraversa diversi anni e contiene sequenze natalizie. In particolare, le telefonate tra Frank e l'agente Hanratty in prossimità delle feste diventano un motivo ricorrente."
-    },
-    {
-        title: "Nightmare Before Christmas",
-        wiki: "The Nightmare Before Christmas",
-        answer: true,
-        explanation: "Jack Skellington scopre il Natale e tenta di organizzarlo a modo suo. La vicenda passa da Halloween alla preparazione e celebrazione del Natale."
-    }
+const movies = [
+  { title: "Trappola di cristallo", wiki: "Die Hard" },
+  { title: "Eyes Wide Shut", wiki: "Eyes Wide Shut" },
+  { title: "Kiss Kiss Bang Bang", wiki: "Kiss Kiss Bang Bang" },
+  { title: "Edward mani di forbice", wiki: "Edward Scissorhands" },
+  { title: "Arma letale", wiki: "Lethal Weapon" },
+  { title: "Batman – Il ritorno", wiki: "Batman Returns" },
+  { title: "Iron Man 3", wiki: "Iron Man 3" },
+  { title: "Brazil", wiki: "Brazil 1985 film" },
+  { title: "Gremlins", wiki: "Gremlins" },
+  { title: "The Holdovers", wiki: "The Holdovers" },
+  { title: "The Hateful Eight", wiki: "The Hateful Eight" },
+  { title: "Fargo", wiki: "Fargo 1996 film" },
+  { title: "Shining", wiki: "The Shining 1980 film" },
+  { title: "Revenant – Redivivo", wiki: "The Revenant 2015 film" },
+  { title: "Ghostbusters II", wiki: "Ghostbusters II" },
+  { title: "Piccole donne", wiki: "Little Women 2019 film" },
+  { title: "Harry Potter e la pietra filosofale", wiki: "Harry Potter and the Philosopher's Stone film" },
+  { title: "Le cronache di Narnia", wiki: "The Chronicles of Narnia The Lion the Witch and the Wardrobe film" },
+  { title: "Prova a prendermi", wiki: "Catch Me If You Can" },
+  { title: "Nightmare Before Christmas", wiki: "The Nightmare Before Christmas" }
 ];
 
-let currentFilms = [];
-let allRevealed = false;
+const grid = document.getElementById("grid");
 
 function shuffle(array) {
-    const result = [...array];
+  const result = [...array];
 
-    for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-    }
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
 
-    return result;
+  return result;
 }
 
-function renderCards() {
-    const grid = document.getElementById("grid");
-    grid.innerHTML = "";
+function createCard(movie) {
+  const card = document.createElement("article");
+  card.className = "card";
 
-    currentFilms.forEach((film, index) => {
-        const card = document.createElement("div");
-        card.className = "card";
+  const poster = document.createElement("div");
+  poster.className = "poster";
 
-        const inner = document.createElement("div");
-        inner.className = "card-inner";
+  const placeholder = document.createElement("div");
+  placeholder.className = "poster-placeholder";
+  placeholder.textContent = "Caricamento copertina...";
+  poster.appendChild(placeholder);
 
-        const front = document.createElement("div");
-        front.className = "card-front";
+  const title = document.createElement("div");
+  title.className = "movie-title";
+  title.textContent = movie.title;
 
-        const posterContainer = document.createElement("div");
-        posterContainer.className = "poster-container";
+  card.appendChild(poster);
+  card.appendChild(title);
 
-        const placeholder = document.createElement("div");
-        placeholder.className = "poster-placeholder";
-        placeholder.textContent = "Caricamento locandina...";
+  loadPoster(movie.wiki, poster);
 
-        posterContainer.appendChild(placeholder);
+  return card;
+}
 
-        const number = document.createElement("div");
-        number.className = "card-number";
-        number.textContent = index + 1;
-        posterContainer.appendChild(number);
+async function loadPoster(searchTitle, container) {
+  const api = "https://en.wikipedia.org/w/api.php";
 
-        const title = document.createElement("div");
-        title.className = "card-title";
-        title.textContent = film.title;
-
-        front.appendChild(posterContainer);
-        front.appendChild(title);
-
-        const back = document.createElement("div");
-        back.className = "card-back";
-
-        const backNumber = document.createElement("div");
-        backNumber.className = "back-number";
-        backNumber.textContent = "FILM N. " + (index + 1);
-
-        const backTitle = document.createElement("h2");
-        backTitle.textContent = film.title;
-
-        const answer = document.createElement("div");
-        answer.className = "answer " + (film.answer ? "yes" : "no");
-        answer.textContent = film.answer ? "SÌ" : "NO";
-
-        const explanation = document.createElement("div");
-        explanation.className = "explanation";
-        explanation.textContent = film.explanation;
-
-        const hint = document.createElement("div");
-        hint.className = "hint";
-        hint.textContent = "CLICCA PER TORNARE ALLA LOCANDINA";
-
-        back.appendChild(backNumber);
-        back.appendChild(backTitle);
-        back.appendChild(answer);
-        back.appendChild(explanation);
-        back.appendChild(hint);
-
-        inner.appendChild(front);
-        inner.appendChild(back);
-        card.appendChild(inner);
-
-        card.addEventListener("click", () => {
-            card.classList.toggle("flipped");
-            updateCounter();
-        });
-
-        grid.appendChild(card);
-
-        loadPoster(film, posterContainer);
+  try {
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      prop: "pageimages",
+      pithumbsize: "600",
+      titles: searchTitle,
+      redirects: "1",
+      origin: "*"
     });
 
-    allRevealed = false;
-    updateCounter();
-}
+    const response = await fetch(api + "?" + params.toString());
+    const data = await response.json();
 
-async function loadPoster(film, container) {
-    const apiUrl =
-        "https://en.wikipedia.org/w/api.php" +
-        "?action=query" +
-        "&format=json" +
-        "&prop=pageimages" +
-        "&pithumbsize=600" +
-        "&titles=" + encodeURIComponent(film.wiki) +
-        "&origin=*";
+    const pages = data.query.pages;
+    const page = Object.values(pages)[0];
 
-    try {
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error("Errore di rete");
+    if (page && page.thumbnail && page.thumbnail.source) {
+      const img = document.createElement("img");
+      img.src = page.thumbnail.source;
+      img.alt = searchTitle;
+      img.loading = "lazy";
 
-        const data = await response.json();
-        const pages = data.query.pages;
-        const page = Object.values(pages)[0];
-
-        if (page && page.thumbnail && page.thumbnail.source) {
-            const img = document.createElement("img");
-            img.className = "poster";
-            img.alt = "Locandina di " + film.title;
-            img.loading = "lazy";
-            img.src = page.thumbnail.source;
-
-            img.onerror = () => {
-                container.innerHTML =
-                    '<div class="poster-placeholder">Locandina non disponibile</div>';
-            };
-
-            container.innerHTML = "";
-            container.appendChild(img);
-        } else {
-            container.innerHTML =
-                '<div class="poster-placeholder">Locandina non disponibile</div>';
-        }
-    } catch (error) {
+      img.onerror = () => {
         container.innerHTML =
-            '<div class="poster-placeholder">Immagine non disponibile</div>';
-    }
-}
+          '<div class="poster-placeholder">Copertina non disponibile</div>';
+      };
 
-function updateCounter() {
-    const cards = document.querySelectorAll(".card");
-    const flipped = document.querySelectorAll(".card.flipped").length;
-
-    document.getElementById("counter").textContent =
-        flipped + " / " + cards.length + " risposte scoperte";
-}
-
-function toggleAll() {
-    const cards = document.querySelectorAll(".card");
-
-    allRevealed = !allRevealed;
-
-    cards.forEach(card => {
-        if (allRevealed) {
-            card.classList.add("flipped");
-        } else {
-            card.classList.remove("flipped");
-        }
-    });
-
-    updateCounter();
-}
-
-function shuffleAndRender() {
-    currentFilms = shuffle(films);
-    renderCards();
-
-    document.getElementById("loading").textContent =
-        "Le locandine vengono caricate automaticamente...";
-}
-
-function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {
-            alert("Schermo intero non disponibile in questo browser.");
-        });
+      container.innerHTML = "";
+      container.appendChild(img);
     } else {
-        document.exitFullscreen();
+      container.innerHTML =
+        '<div class="poster-placeholder">Copertina non disponibile</div>';
     }
+
+  } catch (error) {
+    container.innerHTML =
+      '<div class="poster-placeholder">Copertina non disponibile</div>';
+  }
+}
+
+function renderMovies() {
+  grid.innerHTML = "";
+
+  shuffle(movies).forEach(movie => {
+    grid.appendChild(createCard(movie));
+  });
+}
+
+function shuffleMovies() {
+  renderMovies();
+}
+
+async function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    document.body.classList.toggle("presentation");
+  }
 }
 
 document.addEventListener("fullscreenchange", () => {
-    const button = document.querySelector(
-        'button[onclick="toggleFullscreen()"]'
-    );
-
-    if (button) {
-        button.textContent = document.fullscreenElement
-            ? "ESCI DA SCHERMO INTERO"
-            : "SCHERMO INTERO";
-    }
+  document.body.classList.toggle(
+    "presentation",
+    Boolean(document.fullscreenElement)
+  );
 });
 
-currentFilms = shuffle(films);
-renderCards();
-
-document.getElementById("loading").textContent =
-    "Le locandine vengono caricate automaticamente...";
+renderMovies();
 </script>
 
 </body>
