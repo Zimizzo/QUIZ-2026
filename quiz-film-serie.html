@@ -508,6 +508,13 @@ const films = [
 
 ];
 
+// Mescola i 20 film a ogni apertura/ricaricamento della pagina.
+// Fisher-Yates: ogni film resta associato alla propria risposta.
+for (let i = films.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [films[i], films[j]] = [films[j], films[i]];
+}
+
 // ========================================
 // COSTRUZIONE DELLA GRIGLIA
 // ========================================
@@ -612,60 +619,84 @@ films.forEach((film, index) => {
 // ========================================
 
 async function loadPoster(film, img, placeholder) {
-
-  const params = new URLSearchParams({
-    action: "query",
-    format: "json",
-    origin: "*",
-    redirects: "1",
-    prop: "pageimages",
-    piprop: "thumbnail",
-    pithumbsize: "900",
-    titles: film.wiki
-  });
-
-  const url = "https://en.wikipedia.org/w/api.php?" + params;
-
+  // 1) Prova prima la miniatura della pagina Wikipedia del film.
   try {
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      origin: "*",
+      redirects: "1",
+      prop: "pageimages",
+      piprop: "thumbnail",
+      pithumbsize: "900",
+      titles: film.wiki
+    });
 
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error("Risposta Wikipedia non valida");
-    }
+    const response = await fetch("https://en.wikipedia.org/w/api.php?" + params);
+    if (!response.ok) throw new Error("Wikipedia non disponibile");
 
     const data = await response.json();
+    const pages = data.query?.pages ? Object.values(data.query.pages) : [];
+    const page = pages.find(item => item.thumbnail?.source);
 
-    const pages = data.query && data.query.pages
-      ? Object.values(data.query.pages)
-      : [];
-
-    const page = pages.find(
-      item => item.thumbnail && item.thumbnail.source
-    );
-
-    if (!page) {
-      console.warn("Immagine non trovata:", film.title);
+    if (page?.thumbnail?.source && await tryImage(page.thumbnail.source, img)) {
       return;
     }
-
-    const imageUrl = page.thumbnail.source;
-
-    const test = new Image();
-
-    test.onload = () => {
-      img.src = imageUrl;
-    };
-
-    test.onerror = () => {
-      placeholder.style.display = "flex";
-    };
-
-    test.src = imageUrl;
-
   } catch (error) {
-    console.warn("Errore immagine:", film.title, error);
+    console.warn("Wikipedia non ha fornito un'immagine per:", film.title, error);
   }
+
+  // 2) Fallback: cerca su Wikimedia Commons un file collegato al titolo
+  // e identificato come poster/locandina, evitando immagini casuali.
+  try {
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      origin: "*",
+      generator: "search",
+      gsrnamespace: "6",
+      gsrlimit: "10",
+      gsrsearch: `filetype:bitmap "${film.wiki}" poster`,
+      prop: "imageinfo",
+      iiprop: "url",
+      iiurlwidth: "900"
+    });
+
+    const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params);
+    if (!response.ok) throw new Error("Wikimedia Commons non disponibile");
+
+    const data = await response.json();
+    const pages = data.query?.pages ? Object.values(data.query.pages) : [];
+    const candidates = pages
+      .filter(page => page.imageinfo?.[0]?.thumburl)
+      .sort((a, b) => {
+        const score = title => /poster|theatrical|film.?advertisement/i.test(title) ? 1 : 0;
+        return score(b.title) - score(a.title);
+      });
+
+    for (const candidate of candidates) {
+      if (await tryImage(candidate.imageinfo[0].thumburl, img)) return;
+    }
+  } catch (error) {
+    console.warn("Fallback Commons non riuscito per:", film.title, error);
+  }
+
+  // Se non si trova un'immagine valida, mostra il titolo invece di una locandina errata.
+  img.style.display = "none";
+  placeholder.style.display = "flex";
+}
+
+function tryImage(url, img) {
+  return new Promise(resolve => {
+    const test = new Image();
+    test.onload = () => {
+      img.src = url;
+      resolve(true);
+    };
+    test.onerror = () => resolve(false);
+    test.referrerPolicy = "no-referrer";
+    test.src = url;
+  });
 }
 
 // ========================================
