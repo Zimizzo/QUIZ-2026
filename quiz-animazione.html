@@ -8,10 +8,10 @@
 
 <style>
 :root {
-  --bg: #15121d;
-  --panel: #211b2c;
+  --bg: #000;
+  --panel: #151515;
   --gold: #e9bd68;
-  --muted: #b9afc5;
+  --muted: #b9b9b9;
 }
 
 * {
@@ -20,7 +20,7 @@
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top, #30243e 0, #15121d 55%);
+  background: #000;
   color: #fff;
   font-family: system-ui, -apple-system, Segoe UI, sans-serif;
   min-height: 100vh;
@@ -54,8 +54,8 @@ h1 {
 }
 
 button {
-  border: 1px solid #6f5c80;
-  background: #2c2338;
+  border: 1px solid #777;
+  background: #191919;
   color: #fff;
   padding: 10px 15px;
   border-radius: 999px;
@@ -65,7 +65,7 @@ button {
 
 button:hover {
   border-color: var(--gold);
-  background: #3a2d49;
+  background: #292929;
 }
 
 #grid {
@@ -100,11 +100,11 @@ button:hover {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  border: 1px solid #584766;
+  border: 1px solid #555;
   border-radius: 12px;
   overflow: hidden;
   background: var(--panel);
-  box-shadow: 0 8px 22px #0005;
+  box-shadow: 0 8px 22px #0009;
 }
 
 .front img {
@@ -112,7 +112,7 @@ button:hover {
   height: 100%;
   object-fit: cover;
   display: block;
-  background: linear-gradient(135deg, #33283e, #17121e);
+  background: #111;
 }
 
 .poster-fallback {
@@ -123,10 +123,10 @@ button:hover {
   justify-content: center;
   text-align: center;
   padding: 18px;
-  color: #d9cce3;
+  color: #e0e0e0;
   font-family: Georgia, serif;
   font-size: clamp(.85rem, 1.4vw, 1.25rem);
-  background: linear-gradient(135deg, #33283e, #17121e);
+  background: #151515;
 }
 
 .front .film-label {
@@ -135,7 +135,7 @@ button:hover {
   left: 0;
   right: 0;
   padding: 24px 8px 9px;
-  background: linear-gradient(transparent, #09070de8);
+  background: linear-gradient(transparent, #000e);
   text-align: center;
   font-weight: 700;
   font-size: clamp(.65rem, .95vw, .9rem);
@@ -151,7 +151,7 @@ button:hover {
   justify-content: center;
   text-align: center;
   padding: 12px;
-  background: radial-gradient(circle, #382a47, #1b1624);
+  background: #111;
 }
 
 .back .score {
@@ -195,6 +195,7 @@ body.presentation {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  background: #000;
 }
 
 body.presentation header {
@@ -225,7 +226,6 @@ body.presentation #grid {
   flex: 1;
   min-height: 0;
   width: 100%;
-  height: auto;
   max-width: none;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -239,7 +239,7 @@ body.presentation .inner {
   aspect-ratio: auto;
 }
 
-/* ADATTAMENTO SCHERMI PIÙ PICCOLI */
+/* SCHERMI PIÙ PICCOLI */
 
 @media (max-width: 950px) {
   #grid {
@@ -264,55 +264,60 @@ body.presentation .inner {
   <div class="sub">20 FILM · INDOVINA IL TOMATOMETER</div>
 </header>
 
-<nav class="toolbar" aria-label="Controlli quiz">
+<nav class="toolbar">
   <button id="fullscreen">⛶ Schermo intero</button>
   <button id="reveal">Mostra tutti i punteggi</button>
   <button id="hide">Nascondi tutti</button>
   <button id="presentation">Modalità presentazione</button>
 </nav>
 
-<main id="grid" aria-label="Locandine dei film"></main>
+<main id="grid"></main>
 
 <p class="note">
   Clicca una locandina per girarla e rivelare il Tomatometer.
-  Le immagini vengono cercate nelle pagine Wikipedia.
 </p>
 
 <script>
 
+// =====================================
 // ELENCO DEI FILM
+// =====================================
 
 const films = [
-  {title:"Il mio vicino Totoro",year:1988,score:94,page:"My Neighbor Totoro"},
-  {title:"Akira",year:1988,score:88,page:"Akira (1988 film)"},
-  {title:"Galline in fuga",year:2000,score:97,page:"Chicken Run"},
-  {title:"The LEGO Movie",year:2014,score:96,page:"The Lego Movie"},
-  {title:"L'era glaciale",year:2002,score:77,page:"Ice Age"},
-  {title:"La gang del bosco",year:2006,score:75,page:"Over the Hedge"},
-  {title:"Surf's Up",year:2007,score:78,page:"Surf's Up (film)"},
-  {title:"Alla ricerca della Valle Incantata",year:1988,score:65,page:"The Land Before Time"},
-  {title:"Dinosauri",year:2000,score:66,page:"Dinosaur (2000 film)"},
-  {title:"Il pianeta del tesoro",year:2002,score:68,page:"Treasure Planet"},
-  {title:"La spada nella roccia",year:1963,score:64,page:"The Sword in the Stone (1963 film)"},
-  {title:"Robots",year:2005,score:62,page:"Robots (2005 film)"},
-  {title:"Spirit - Cavallo selvaggio",year:2002,score:69,page:"Spirit: Stallion of the Cimarron"},
-  {title:"Pocahontas",year:1995,score:58,page:"Pocahontas (1995 film)"},
-  {title:"Taron e la pentola magica",year:1985,score:59,page:"The Black Cauldron (film)"},
-  {title:"Polar Express",year:2004,score:55,page:"The Polar Express"},
-  {title:"La strada per El Dorado",year:2000,score:49,page:"The Road to El Dorado"},
-  {title:"Atlantis - L'impero perduto",year:2001,score:49,page:"Atlantis: The Lost Empire"},
-  {title:"Sinbad - La leggenda dei sette mari",year:2003,score:46,page:"Sinbad: Legend of the Seven Seas"},
-  {title:"Hotel Transylvania",year:2012,score:45,page:"Hotel Transylvania"}
+  {title:"Il mio vicino Totoro",year:1988,score:94,search:"My Neighbor Totoro",page:"My Neighbor Totoro"},
+  {title:"Akira",year:1988,score:88,search:"Akira anime film",page:"Akira (1988 film)"},
+  {title:"Galline in fuga",year:2000,score:97,search:"Chicken Run",page:"Chicken Run"},
+  {title:"The LEGO Movie",year:2014,score:96,search:"The Lego Movie",page:"The Lego Movie"},
+  {title:"L'era glaciale",year:2002,score:77,search:"Ice Age 2002 film",page:"Ice Age"},
+  {title:"La gang del bosco",year:2006,score:75,search:"Over the Hedge",page:"Over the Hedge"},
+  {title:"Surf's Up",year:2007,score:78,search:"Surf's Up 2007 film",page:"Surf's Up (film)"},
+  {title:"Alla ricerca della Valle Incantata",year:1988,score:65,search:"The Land Before Time",page:"The Land Before Time"},
+  {title:"Dinosauri",year:2000,score:66,search:"Dinosaur 2000 Disney film",page:"Dinosaur (2000 film)"},
+  {title:"Il pianeta del tesoro",year:2002,score:68,search:"Treasure Planet",page:"Treasure Planet"},
+  {title:"La spada nella roccia",year:1963,score:64,search:"The Sword in the Stone 1963 Disney",page:"The Sword in the Stone (1963 film)"},
+  {title:"Robots",year:2005,score:62,search:"Robots 2005 animated film",page:"Robots (2005 film)"},
+  {title:"Spirit - Cavallo selvaggio",year:2002,score:69,search:"Spirit Stallion of the Cimarron",page:"Spirit: Stallion of the Cimarron"},
+  {title:"Pocahontas",year:1995,score:58,search:"Pocahontas 1995 Disney film",page:"Pocahontas (1995 film)"},
+  {title:"Taron e la pentola magica",year:1985,score:59,search:"The Black Cauldron 1985 Disney",page:"The Black Cauldron (film)"},
+  {title:"Polar Express",year:2004,score:55,search:"The Polar Express 2004 film",page:"The Polar Express"},
+  {title:"La strada per El Dorado",year:2000,score:49,search:"The Road to El Dorado",page:"The Road to El Dorado"},
+  {title:"Atlantis - L'impero perduto",year:2001,score:49,search:"Atlantis The Lost Empire",page:"Atlantis: The Lost Empire"},
+  {title:"Sinbad - La leggenda dei sette mari",year:2003,score:46,search:"Sinbad Legend of the Seven Seas",page:"Sinbad: Legend of the Seven Seas"},
+  {title:"Hotel Transylvania",year:2012,score:45,search:"Hotel Transylvania 2012 film",page:"Hotel Transylvania"}
 ];
 
-// MESCOLA CASUALMENTE L'ORDINE DEI FILM
+// =====================================
+// ORDINE CASUALE
+// =====================================
 
 for (let i = films.length - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1));
   [films[i], films[j]] = [films[j], films[i]];
 }
 
-// CREA LE SCHEDE
+// =====================================
+// CREAZIONE DELLE SCHEDE
+// =====================================
 
 const grid = document.getElementById('grid');
 const cards = [];
@@ -326,8 +331,6 @@ films.forEach((film, i) => {
 
   const inner = document.createElement('div');
   inner.className = 'inner';
-
-  // FRONTE
 
   const front = document.createElement('div');
   front.className = 'face front';
@@ -359,8 +362,6 @@ films.forEach((film, i) => {
 
   front.appendChild(label);
 
-  // RETRO
-
   const back = document.createElement('div');
   back.className = 'face back';
 
@@ -386,8 +387,6 @@ films.forEach((film, i) => {
   card.appendChild(inner);
   grid.appendChild(card);
 
-  // ROTAZIONE DELLA SCHEDA
-
   const flip = () => card.classList.toggle('flipped');
 
   card.addEventListener('click', flip);
@@ -401,58 +400,191 @@ films.forEach((film, i) => {
 
   cards.push(card);
 
-  // CARICAMENTO IMMAGINE WIKIPEDIA
-
-  const api =
-    'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=700&titles='
-    + encodeURIComponent(film.page);
-
-  fetch(api)
-    .then(response => {
-      if (!response.ok) throw new Error('Errore di rete');
-      return response.json();
-    })
-    .then(data => {
-
-      const pages =
-        data.query && data.query.pages
-          ? Object.values(data.query.pages)
-          : [];
-
-      const page = pages.find(
-        p => p.thumbnail && p.thumbnail.source
-      );
-
-      if (page && page.thumbnail.source) {
-        img.src = page.thumbnail.source;
-      }
-
-    })
-    .catch(() => {
-      fallback.style.display = 'flex';
-    });
+  // Avvia la ricerca automatica della locandina
+  loadPoster(film, img, fallback);
 
 });
 
-// MOSTRA TUTTI I PUNTEGGI
+// =====================================
+// RICERCA IMMAGINI WIKIMEDIA COMMONS
+// =====================================
+
+async function searchCommons(film) {
+
+  const query = `${film.search} ${film.year} film poster`;
+
+  const params = new URLSearchParams({
+    action: 'query',
+    generator: 'search',
+    gsrsearch: query,
+    gsrnamespace: '6',
+    gsrlimit: '10',
+    prop: 'imageinfo',
+    iiprop: 'url|size',
+    iiurlwidth: '600',
+    format: 'json',
+    origin: '*'
+  });
+
+  const url = 'https://commons.wikimedia.org/w/api.php?' + params;
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error('Ricerca Commons non disponibile');
+  }
+
+  const data = await response.json();
+
+  const pages = data.query && data.query.pages
+    ? Object.values(data.query.pages)
+    : [];
+
+  const candidates = pages
+    .filter(page => page.imageinfo && page.imageinfo[0])
+    .map(page => {
+      const info = page.imageinfo[0];
+      const filename = page.title.toLowerCase();
+
+      const ratio = info.width && info.height
+        ? info.width / info.height
+        : 0;
+
+      const posterWords =
+        /poster|movie|film|cover|locandina|cinema/.test(filename);
+
+      return {
+        url: info.thumburl || info.url,
+        ratio,
+        posterWords
+      };
+    })
+    .filter(item =>
+      item.url &&
+      item.ratio >= 0.48 &&
+      item.ratio <= 0.85
+    );
+
+  // Preferisce immagini verticali con nomi che richiamano poster.
+  candidates.sort((a, b) => {
+    const scoreA =
+      (a.posterWords ? 10 : 0) -
+      Math.abs(a.ratio - 0.67) * 5;
+
+    const scoreB =
+      (b.posterWords ? 10 : 0) -
+      Math.abs(b.ratio - 0.67) * 5;
+
+    return scoreB - scoreA;
+  });
+
+  return candidates.length ? candidates[0].url : null;
+}
+
+// =====================================
+// RIPIEGO: MINIATURA DA WIKIPEDIA
+// =====================================
+
+async function searchWikipedia(film) {
+
+  const params = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    origin: '*',
+    redirects: '1',
+    prop: 'pageimages',
+    piprop: 'thumbnail',
+    pithumbsize: '700',
+    titles: film.page
+  });
+
+  const url = 'https://en.wikipedia.org/w/api.php?' + params;
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error('Ricerca Wikipedia non disponibile');
+  }
+
+  const data = await response.json();
+
+  const pages = data.query && data.query.pages
+    ? Object.values(data.query.pages)
+    : [];
+
+  const page = pages.find(
+    p => p.thumbnail && p.thumbnail.source
+  );
+
+  return page ? page.thumbnail.source : null;
+}
+
+// =====================================
+// CARICAMENTO AUTOMATICO DEL POSTER
+// =====================================
+
+async function loadPoster(film, img, fallback) {
+
+  try {
+
+    // Primo tentativo: Wikimedia Commons
+    const commonsImage = await searchCommons(film);
+
+    if (commonsImage) {
+      const loaded = await testImage(commonsImage);
+
+      if (loaded) {
+        img.src = commonsImage;
+        return;
+      }
+    }
+
+    // Secondo tentativo: Wikipedia
+    const wikipediaImage = await searchWikipedia(film);
+
+    if (wikipediaImage) {
+      const loaded = await testImage(wikipediaImage);
+
+      if (loaded) {
+        img.src = wikipediaImage;
+        return;
+      }
+    }
+
+  } catch (error) {
+    console.warn('Errore caricamento poster:', film.title, error);
+  }
+
+  // Se non ci sono immagini, rimane il titolo del film.
+  fallback.style.display = 'flex';
+}
+
+function testImage(url) {
+  return new Promise(resolve => {
+    const test = new Image();
+
+    test.onload = () => resolve(true);
+    test.onerror = () => resolve(false);
+
+    test.src = url;
+  });
+}
+
+// =====================================
+// PULSANTI
+// =====================================
 
 document.getElementById('reveal').addEventListener('click', () => {
   cards.forEach(card => card.classList.add('flipped'));
 });
 
-// NASCONDI TUTTI I PUNTEGGI
-
 document.getElementById('hide').addEventListener('click', () => {
   cards.forEach(card => card.classList.remove('flipped'));
 });
 
-// MODALITÀ PRESENTAZIONE
-
 document.getElementById('presentation').addEventListener('click', () => {
   document.body.classList.toggle('presentation');
 });
-
-// SCHERMO INTERO
 
 document.getElementById('fullscreen').addEventListener('click', async () => {
   try {
