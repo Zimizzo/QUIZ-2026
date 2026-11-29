@@ -14,9 +14,7 @@
   --red: #a83d3d;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -357,7 +355,6 @@ const films = [
     answer: "Bates Motel",
     detail: "Serie prequel dedicata a Norman Bates."
   },
-
   {
     title: "La casa",
     year: 1981,
@@ -365,7 +362,6 @@ const films = [
     answer: "Ash vs Evil Dead",
     detail: "La continuazione televisiva delle avventure di Ash."
   },
-
   {
     title: "Scream",
     year: 1996,
@@ -373,7 +369,6 @@ const films = [
     answer: "Scream",
     detail: "Serie televisiva ambientata nell'universo del franchise."
   },
-
   {
     title: "L'esorcista",
     year: 1973,
@@ -381,7 +376,6 @@ const films = [
     answer: "The Exorcist",
     detail: "Serie televisiva ispirata al franchise cinematografico."
   },
-
   {
     title: "IT",
     year: 2017,
@@ -389,7 +383,6 @@ const films = [
     answer: "Welcome to Derry",
     detail: "Serie prequel ambientata nell'universo dei film."
   },
-
   {
     title: "La bambola assassina",
     year: 1988,
@@ -397,7 +390,6 @@ const films = [
     answer: "Chucky",
     detail: "Serie televisiva dedicata alla bambola assassina."
   },
-
   {
     title: "Il presagio",
     year: 1976,
@@ -405,7 +397,6 @@ const films = [
     answer: "Damien",
     detail: "Serie sequel dedicata al protagonista del film."
   },
-
   {
     title: "Dal tramonto all'alba",
     year: 1996,
@@ -413,7 +404,6 @@ const films = [
     answer: "From Dusk Till Dawn",
     detail: "Adattamento televisivo del film."
   },
-
   {
     title: "La notte del giudizio",
     year: 2013,
@@ -421,7 +411,6 @@ const films = [
     answer: "The Purge",
     detail: "Serie ambientata nell'universo della saga."
   },
-
   {
     title: "Rosemary's Baby",
     year: 1968,
@@ -429,7 +418,6 @@ const films = [
     answer: "Rosemary's Baby",
     detail: "Miniserie televisiva del 2014, adattamento del romanzo."
   },
-
   {
     title: "The Mist",
     year: 2007,
@@ -437,7 +425,6 @@ const films = [
     answer: "The Mist",
     detail: "Serie televisiva del 2017."
   },
-
   {
     title: "Tremors",
     year: 1990,
@@ -445,7 +432,6 @@ const films = [
     answer: "Tremors",
     detail: "Serie televisiva del 2003."
   },
-
   {
     title: "So cosa hai fatto",
     year: 1997,
@@ -453,7 +439,6 @@ const films = [
     answer: "I Know What You Did Last Summer",
     detail: "Serie televisiva del 2021."
   },
-
   {
     title: "Il corvo",
     year: 1994,
@@ -461,7 +446,6 @@ const films = [
     answer: "The Crow: Stairway to Heaven",
     detail: "Serie televisiva del 1998."
   },
-
   {
     title: "Nightmare - Dal profondo della notte",
     year: 1984,
@@ -469,7 +453,6 @@ const films = [
     answer: "Freddy's Nightmares",
     detail: "Serie antologica con Freddy Krueger."
   },
-
   {
     title: "Il silenzio degli innocenti",
     year: 1991,
@@ -477,28 +460,24 @@ const films = [
     answer: "Hannibal",
     detail: "Serie dedicata all'universo narrativo di Hannibal Lecter."
   },
-
   {
     title: "Shining",
     year: 1980,
     wiki: "The Shining (film)",
     intruder: true
   },
-
   {
     title: "Non aprite quella porta",
     year: 1974,
     wiki: "The Texas Chain Saw Massacre",
     intruder: true
   },
-
   {
     title: "The Blair Witch Project",
     year: 1999,
     wiki: "The Blair Witch Project",
     intruder: true
   },
-
   {
     title: "Il sesto senso",
     year: 1999,
@@ -508,12 +487,23 @@ const films = [
 
 ];
 
-// Mescola i 20 film a ogni apertura/ricaricamento della pagina.
-// Fisher-Yates: ogni film resta associato alla propria risposta.
-for (let i = films.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-  [films[i], films[j]] = [films[j], films[i]];
+// ========================================
+// MESCOLAMENTO CASUALE DEI FILM
+// ========================================
+
+function shuffle(array) {
+  const shuffled = [...array];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled;
 }
+
+// Ogni apertura o ricaricamento genera un nuovo ordine.
+const shuffledFilms = shuffle(films);
 
 // ========================================
 // COSTRUZIONE DELLA GRIGLIA
@@ -522,7 +512,7 @@ for (let i = films.length - 1; i > 0; i--) {
 const grid = document.getElementById("grid");
 const cards = [];
 
-films.forEach((film, index) => {
+shuffledFilms.forEach((film, index) => {
 
   const card = document.createElement("article");
   card.className = "card";
@@ -614,6 +604,66 @@ films.forEach((film, index) => {
 
 });
 
+// ========================================
+// RECUPERO IMMAGINI DA WIKIPEDIA
+// ========================================
+
+async function loadPoster(film, img, placeholder) {
+
+  const params = new URLSearchParams({
+    action: "query",
+    format: "json",
+    origin: "*",
+    redirects: "1",
+    prop: "pageimages",
+    piprop: "thumbnail",
+    pithumbsize: "900",
+    titles: film.wiki
+  });
+
+  const url = "https://en.wikipedia.org/w/api.php?" + params;
+
+  try {
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Risposta Wikipedia non valida");
+    }
+
+    const data = await response.json();
+
+    const pages = data.query && data.query.pages
+      ? Object.values(data.query.pages)
+      : [];
+
+    const page = pages.find(
+      item => item.thumbnail && item.thumbnail.source
+    );
+
+    if (!page) {
+      console.warn("Immagine non trovata:", film.title);
+      return;
+    }
+
+    const imageUrl = page.thumbnail.source;
+
+    const test = new Image();
+
+    test.onload = () => {
+      img.src = imageUrl;
+    };
+
+    test.onerror = () => {
+      placeholder.style.display = "flex";
+    };
+
+    test.src = imageUrl;
+
+  } catch (error) {
+    console.warn("Errore immagine:", film.title, error);
+  }
+}
 
 // ========================================
 // MOSTRA / NASCONDI RISPOSTE
@@ -654,8 +704,6 @@ fullscreenButton.addEventListener("click", async () => {
     }
 
   } catch (error) {
-    // Se il browser non consente il fullscreen,
-    // attiva comunque la griglia a schermo intero.
     document.body.classList.toggle("fit-screen");
   }
 
