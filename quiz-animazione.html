@@ -143,20 +143,37 @@ films.forEach((film,i)=>{
  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
  cards.push(card);
 // Recupera la miniatura del film da Wikipedia.
-co
-});
-document.getElementById('reveal').addEventListener('click',()=>cards.forEach(c=>c.classList.add('flipped')));
-document.getElementById('hide').addEventListener('click',()=>cards.forEach(c=>c.classList.remove('flipped')));
-document.getElementById('presentation').addEventListener('click',()=>document.body.classList.toggle('presentation'));
-document.getElementById('fullscreen').addEventListener('click',async()=>{
- try{
-  if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}
-  else{await document.exitFullscreen();}
- }catch(e){alert('Il browser non ha consentito lo schermo intero. Prova con F11.');}
-});
-document.addEventListener('fullscreenchange',()=>{
- document.getElementById('fullscreen').textContent=document.fullscreenElement?'⛶ Esci dallo schermo intero':'⛶ Schermo intero';
-});
-</script>
-</body>
-</html>
+const api='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=700&titles='+encodeURIComponent(film.page);
+
+img.onload=()=>{
+  fallback.style.display='none';
+};
+
+img.onerror=()=>{
+  img.style.display='none';
+  fallback.style.display='flex';
+};
+
+fetch(api)
+  .then(response=>{
+    if(!response.ok) throw new Error('Errore caricamento');
+    return response.json();
+  })
+  .then(data=>{
+    const pages=data.query&&data.query.pages
+      ? Object.values(data.query.pages)
+      : [];
+
+    const page=pages.find(p=>p.thumbnail&&p.thumbnail.source);
+
+    if(page){
+      img.src=page.thumbnail.source;
+    }else{
+      img.style.display='none';
+      fallback.style.display='flex';
+    }
+  })
+  .catch(()=>{
+    img.style.display='none';
+    fallback.style.display='flex';
+  });
